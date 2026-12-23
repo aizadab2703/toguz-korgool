@@ -17,3 +17,5 @@ engine/data/selfplay.npz
 ios/
 android/
 node_modules
+data/phase_a/
+engine/csrc/tk

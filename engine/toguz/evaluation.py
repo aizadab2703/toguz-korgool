@@ -10,6 +10,13 @@ from .features import features, DIM, NAMES
 WEIGHTS_PATH = os.path.join(os.path.dirname(__file__), "weights.json")
 
 
+def hand(s: State) -> float:
+    """The proposal's hand-written evaluation (Section 6.4): kazan difference plus 6 per tuz."""
+    p = s.to_move if s.to_move in (0, 1) else 0
+    q = 1 - p
+    return float(s.kazan[p] - s.kazan[q] + 6 * ((s.tuz[p] != -1) - (s.tuz[q] != -1)))
+
+
 def baseline(s: State) -> float:
     """The proposal's baseline: my kazan minus opponent kazan."""
     p = s.to_move if s.to_move in (0, 1) else 0

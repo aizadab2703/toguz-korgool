@@ -1,0 +1,26 @@
+{
+ "games": 5000,
+ "positions": {
+  "train": 160258,
+  "val": 19859,
+  "test": 19944
+ },
+ "self_play_seconds": 223.21141362190247,
+ "test_vs_depth7_labels": {
+  "hand": {
+   "mse": 0.04605341832129964,
+   "sign_acc": 0.8712896109105496
+  },
+  "linear": {
+   "mse": 0.04291790539573495,
+   "sign_acc": 0.8889891696750902
+  },
+  "mlp": {
+   "mse": 0.018581751607075755,
+   "sign_acc": 0.9351684717208183
+  },
+  "mlp_mse_reduction_vs_hand": 0.5965174294460196,
+  "linear_mse_reduction_vs_hand": 0.06808426040580173
+ },
+ "seconds": 237.789968252182
+}
