@@ -146,3 +146,11 @@ def next_level(level: int, form: int):
 @app.post("/class/schedule")
 def class_schedule(players: List[str]):
     return schedule_round_robin(players)
+
+
+# Serve the exported web app (Docker / Hugging Face Spaces) when present.
+import os as _os
+_web = _os.environ.get("WEB_DIR")
+if _web and _os.path.isdir(_web):
+    from fastapi.staticfiles import StaticFiles
+    app.mount("/", StaticFiles(directory=_web, html=True), name="web")

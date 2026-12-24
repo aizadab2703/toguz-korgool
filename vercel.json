@@ -1,0 +1,5 @@
+{
+  "installCommand": "cd app && npm install",
+  "buildCommand": "cd app && npx expo export --platform web --output-dir ../dist",
+  "outputDirectory": "dist"
+}
