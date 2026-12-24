@@ -1,0 +1,18 @@
+{
+ "hand": {
+  "nodes_per_second": 3483200,
+  "seconds_depth6_40_positions": 0.13
+ },
+ "linear": {
+  "nodes_per_second": 3389821,
+  "seconds_depth6_40_positions": 0.15
+ },
+ "mlp": {
+  "nodes_per_second": 313331,
+  "seconds_depth6_40_positions": 1.72
+ },
+ "mlp_small": {
+  "nodes_per_second": 1865530,
+  "seconds_depth6_40_positions": 0.28
+ }
+}

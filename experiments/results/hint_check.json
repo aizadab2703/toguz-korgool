@@ -1,0 +1,16 @@
+{
+ "positions": 300,
+ "proposed_concepts_best_move": 270,
+ "proved_by_kb": 270,
+ "shown_true_and_decisive": 206,
+ "shown_confirmed_share": 1.0,
+ "kb_engine_agreement_all_moves": 1.0,
+ "concepts_checked_all_moves": 848,
+ "hints_by_kind": {
+  "block": 78,
+  "search_only": 113,
+  "capture": 116,
+  "tuz": 12
+ },
+ "true_but_not_decisive": 64
+}

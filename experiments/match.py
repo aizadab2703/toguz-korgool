@@ -16,7 +16,7 @@ def setup(a, b):
     for name in (a, b):
         if name in codes:
             continue
-        if name == "hand":
+        if name in ("hand", "greedy", "random"):      # greedy = depth 1 with kazan gain; random = depth 0 (random mover)
             codes[name] = 0
         elif name == "linear":
             codes[name] = 1; lines += f"weights 0 {os.path.join(ROOT, 'engine', 'weights', 'linear.txt')}\n"

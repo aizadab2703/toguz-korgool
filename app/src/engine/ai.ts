@@ -227,27 +227,63 @@ export function agentMove(spec: AgentSpec, s: State, rnd: () => number = Math.ra
   return softmaxPick(res.scores, spec.temperature, rnd);
 }
 
-// ---------------------------------------------------------------- verified hints (logic check, as hints.py)
+// ---------------------------------------------------------------- true and decisive hints (as hints.py)
 export type Lang = 'ky' | 'ru' | 'en';
+type Concept = ['capture', number] | ['tuz', number] | ['block', number, number];
+const TUZ_VALUE = 6;
 
-/** Independent forward-chaining check of a claim derived from the rules, not from applyMove. */
-function prove(s: State, h: number) {
+/** Knowledge base: the sowing and capture rules written again, independently of applyMove. */
+function kbMove(s: State, h: number) {
   const p = s.toMove;
   const start = p * N + h;
   const n = s.holes[start];
   const path = n === 1 ? [(start + 1) % 18] : Array.from({ length: n }, (_, k) => (start + k) % 18);
   const last = path[path.length - 1];
   const drops = path.filter((i) => i === last).length;
-  const intoTuz = tuzOwner(s, last) !== -1;
+  const tuzSquare = tuzOwner(s, last) !== -1;
   const after = (last === start ? 0 : s.holes[last]) + drops;
   const opponentSide = Math.floor(last / N) !== p;
-  const capture = opponentSide && !intoTuz && after % 2 === 0 ? after : 0;
+  const capture = opponentSide && !tuzSquare && after % 2 === 0 && after > 0 ? after : 0;
   const o = s.tuz[1 - p];
   const tuz =
-    opponentSide && !intoTuz && after === 3 && s.tuz[p] === -1 && last % N !== N - 1 && !(o !== -1 && o % N === last % N)
-      ? last
-      : -1;
+    opponentSide && !tuzSquare && after === 3 && s.tuz[p] === -1 && last % N !== N - 1 && !(o !== -1 && o % N === last % N) ? last : -1;
   return { last, capture, tuz };
+}
+const asSide = (s: State, side: number): State => ({ ...s, holes: s.holes.slice(), kazan: [s.kazan[0], s.kazan[1]], tuz: [s.tuz[0], s.tuz[1]], toMove: side });
+function kbBestCapture(s: State, side: number) {
+  const v = asSide(s, side);
+  let best = 0;
+  for (let h = 0; h < N; h++) if (v.holes[side * N + h] > 0 && tuzOwner(v, side * N + h) === -1) best = Math.max(best, kbMove(v, h).capture);
+  return best;
+}
+function engineBestCapture(s: State, side: number) {
+  const v = asSide(s, side);
+  let best = 0;
+  for (const h of legalMoves(v)) best = Math.max(best, applyMove(v, h)[1].captured);
+  return best;
+}
+function propose(s: State, h: number): Concept[] {
+  const [t, mr] = applyMove(s, h);
+  const out: Concept[] = [];
+  if (mr.captured) out.push(['capture', mr.captured]);
+  if (mr.tuzMade !== -1) out.push(['tuz', mr.tuzMade]);
+  const q = 1 - s.toMove;
+  const c0 = engineBestCapture(s, q);
+  const c1 = isOver(t) ? 0 : engineBestCapture(t, q);
+  if (c0 >= 4 && c1 < c0) out.push(['block', c0, c1]);
+  return out;
+}
+function prove(s: State, h: number, c: Concept): boolean {
+  if (c[0] === 'capture') return kbMove(s, h).capture === c[1];
+  if (c[0] === 'tuz') return kbMove(s, h).tuz === c[1];
+  const [t] = applyMove(s, h);
+  const q = 1 - s.toMove;
+  return kbBestCapture(s, q) === c[1] && (isOver(t) ? 0 : kbBestCapture(t, q)) === c[2];
+}
+const value = (c: Concept) => (c[0] === 'capture' ? c[1] : c[0] === 'tuz' ? TUZ_VALUE : c[1] - c[2]);
+function decisive(c: Concept, h: number, scores: Map<number, number>) {
+  const others = [...scores.entries()].filter(([m]) => m !== h).map(([, v]) => v);
+  return others.length > 0 && (scores.get(h) ?? 0) - value(c) < Math.max(...others);
 }
 
 const T = {
@@ -255,41 +291,50 @@ const T = {
     move: (h: number) => `${h}-уядан жүр.`,
     capture: (h: number, n: number) => `Акыркы коргоол каршылаштын ${h}-уясына түшүп, ${n} болот: ${n} коргоол утасың.`,
     tuz: (h: number) => `Акыркы коргоол каршылаштын ${h}-уясында 3 кылат: туз жасайсың!`,
-    quiet: 'Бул жүрүш позицияңды бекемдейт: каршылашка жакшы алуу калбайт.',
+    block: (c: number, c2: number) => `Азыр каршылаш ${c} коргоол ала алат; бул жүрүштөн кийин ${c2} гана ала алат.`,
+    block0: (c: number) => `Азыр каршылаш ${c} коргоол ала алат; бул жүрүштөн кийин эч нерсе ала албайт.`,
+    win: 'Бул жүрүш менен жеңиш сенин колуңда.',
+    search: (d: number) => `Алдыга ${d} жүрүш эсептегенде, бул эң жакшы жүрүш.`,
   },
   ru: {
     move: (h: number) => `Ходите с ${h}-й уя.`,
     capture: (h: number, n: number) => `Последний коргоол падает в ${h}-ю уя соперника, там становится ${n}: вы берёте ${n}.`,
     tuz: (h: number) => `Последний коргоол делает 3 в ${h}-й уя соперника: вы получаете туз!`,
-    quiet: 'Спокойный ход: у соперника не остаётся хорошего взятия.',
+    block: (c: number, c2: number) => `Сейчас соперник может взять ${c}; после этого хода — только ${c2}.`,
+    block0: (c: number) => `Сейчас соперник может взять ${c}; после этого хода он ничего не возьмёт.`,
+    win: 'С этим ходом победа за вами.',
+    search: (d: number) => `При расчёте на ${d} хода вперёд это лучший ход.`,
   },
   en: {
     move: (h: number) => `Play from hole ${h}.`,
     capture: (h: number, n: number) => `The last korgool lands in the opponent's hole ${h}, making ${n}: you capture ${n}.`,
     tuz: (h: number) => `The last korgool makes 3 in the opponent's hole ${h}: you get a tuz!`,
-    quiet: 'A quiet move: it leaves the opponent no good capture.',
+    block: (c: number, c2: number) => `Right now the opponent could capture ${c}; after this move, only ${c2}.`,
+    block0: (c: number) => `Right now the opponent could capture ${c}; after this move, nothing.`,
+    win: 'With this move the win is yours.',
+    search: (d: number) => `Looking ${d} moves ahead, this is the best move.`,
   },
 };
 
-export type Hint = { move: number; text: string; verified: boolean };
+export type Hint = { move: number; text: string; verified: boolean; shown: Concept[] };
 
-export function explain(s: State, h: number, lang: Lang): Hint {
-  const [, mr] = applyMove(s, h);
-  const kb = prove(s, h);
+/** Concepts are shown only if the knowledge base proves them (true) and they change the preferred move (decisive). */
+export function explain(s: State, h: number, lang: Lang, scores?: Map<number, number>, depth = 4): Hint {
   const t = T[lang];
+  const trueC = propose(s, h).filter((c) => prove(s, h, c));
+  const shown = (scores ? trueC.filter((c) => decisive(c, h, scores)) : []).sort((a, b) => value(b) - value(a)).slice(0, 2);
   const parts = [t.move(h + 1)];
-  let verified = true;
-  if (mr.tuzMade !== -1) {
-    verified = kb.tuz === mr.tuzMade;
-    if (verified) parts.push(t.tuz((mr.tuzMade % N) + 1));
-  } else if (mr.captured > 0) {
-    verified = kb.capture === mr.captured && kb.last === mr.last;
-    if (verified) parts.push(t.capture((mr.last % N) + 1, mr.captured));
-  } else parts.push(t.quiet);
-  return { move: h, text: parts.join(' '), verified };
+  if (scores && (scores.get(h) ?? 0) >= WIN_SCORE / 2) parts.push(t.win);
+  for (const c of shown) {
+    if (c[0] === 'capture') parts.push(t.capture((kbMove(s, h).last % N) + 1, c[1]));
+    else if (c[0] === 'tuz') parts.push(t.tuz((c[1] % N) + 1));
+    else parts.push(c[2] === 0 ? t.block0(c[1]) : t.block(c[1], c[2]));
+  }
+  if (parts.length === 1) parts.push(t.search(depth));
+  return { move: h, text: parts.join(' '), verified: shown.every((c) => prove(s, h, c)), shown };
 }
 
 export function bestHint(s: State, lang: Lang, depth = 4): Hint {
   const res = new Searcher(learned).search(s, depth);
-  return explain(s, res.move, lang);
+  return explain(s, res.move, lang, res.scores, depth);
 }

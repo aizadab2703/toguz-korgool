@@ -1,0 +1,105 @@
+{
+ "games_per_pair": 100,
+ "total_games": 4500,
+ "elo": {
+  "mlp_tdleaf": 1124,
+  "mlp": 1091,
+  "mlp_small": 1082,
+  "mlp_tdleaf_scratch": 1071,
+  "linear": 1055,
+  "mlp_treestrap": 1004,
+  "hand": 1000,
+  "mlp_treestrap_scratch": 891,
+  "greedy": 553,
+  "random": -320
+ },
+ "elo_ci95": {
+  "random": [
+   -560,
+   -104
+  ],
+  "greedy": [
+   495,
+   608
+  ],
+  "hand": [
+   1000,
+   1000
+  ],
+  "linear": [
+   1016,
+   1094
+  ],
+  "mlp": [
+   1049,
+   1122
+  ],
+  "mlp_treestrap": [
+   968,
+   1040
+  ],
+  "mlp_tdleaf": [
+   1088,
+   1165
+  ],
+  "mlp_small": [
+   1048,
+   1108
+  ],
+  "mlp_tdleaf_scratch": [
+   1033,
+   1102
+  ],
+  "mlp_treestrap_scratch": [
+   851,
+   929
+  ]
+ },
+ "pair_scores": {
+  "random vs greedy": 0.01,
+  "random vs hand": 0.0,
+  "random vs linear": 0.0,
+  "random vs mlp": 0.0,
+  "random vs mlp_treestrap": 0.0,
+  "random vs mlp_tdleaf": 0.0,
+  "random vs mlp_small": 0.0,
+  "random vs mlp_tdleaf_scratch": 0.0,
+  "random vs mlp_treestrap_scratch": 0.0,
+  "greedy vs hand": 0.025,
+  "greedy vs linear": 0.065,
+  "greedy vs mlp": 0.03,
+  "greedy vs mlp_treestrap": 0.055,
+  "greedy vs mlp_tdleaf": 0.025,
+  "greedy vs mlp_small": 0.05,
+  "greedy vs mlp_tdleaf_scratch": 0.1,
+  "greedy vs mlp_treestrap_scratch": 0.145,
+  "hand vs linear": 0.465,
+  "hand vs mlp": 0.39,
+  "hand vs mlp_treestrap": 0.485,
+  "hand vs mlp_tdleaf": 0.335,
+  "hand vs mlp_small": 0.39,
+  "hand vs mlp_tdleaf_scratch": 0.38,
+  "hand vs mlp_treestrap_scratch": 0.56,
+  "linear vs mlp": 0.455,
+  "linear vs mlp_treestrap": 0.585,
+  "linear vs mlp_tdleaf": 0.445,
+  "linear vs mlp_small": 0.485,
+  "linear vs mlp_tdleaf_scratch": 0.45,
+  "linear vs mlp_treestrap_scratch": 0.72,
+  "mlp vs mlp_treestrap": 0.61,
+  "mlp vs mlp_tdleaf": 0.46,
+  "mlp vs mlp_small": 0.54,
+  "mlp vs mlp_tdleaf_scratch": 0.515,
+  "mlp vs mlp_treestrap_scratch": 0.76,
+  "mlp_treestrap vs mlp_tdleaf": 0.325,
+  "mlp_treestrap vs mlp_small": 0.355,
+  "mlp_treestrap vs mlp_tdleaf_scratch": 0.385,
+  "mlp_treestrap vs mlp_treestrap_scratch": 0.7,
+  "mlp_tdleaf vs mlp_small": 0.5,
+  "mlp_tdleaf vs mlp_tdleaf_scratch": 0.645,
+  "mlp_tdleaf vs mlp_treestrap_scratch": 0.815,
+  "mlp_small vs mlp_tdleaf_scratch": 0.475,
+  "mlp_small vs mlp_treestrap_scratch": 0.755,
+  "mlp_tdleaf_scratch vs mlp_treestrap_scratch": 0.74
+ }
+}

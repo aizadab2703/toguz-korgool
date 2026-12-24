@@ -82,7 +82,7 @@ export default function App() {
       tab = route.tab;
       screen =
         route.tab === 'home' ? (
-          <Home t={t} profile={profile} go={(to) => (to === 'puzzles' ? setRoute({ name: 'tab', tab: 'puzzles' }) : setRoute({ name: to } as Route))} />
+          <Home t={t} profile={profile} onQuick={start} go={(to) => (to === 'puzzles' ? setRoute({ name: 'tab', tab: 'puzzles' }) : setRoute({ name: to } as Route))} />
         ) : route.tab === 'puzzles' ? (
           <Puzzles t={t} profile={profile} onSolved={(id) => !profile.puzzles.includes(id) && setProfile({ ...profile, puzzles: [...profile.puzzles, id] })} />
         ) : route.tab === 'rating' ? (

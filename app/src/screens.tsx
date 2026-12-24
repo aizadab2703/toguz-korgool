@@ -120,7 +120,13 @@ export function Onboarding({ STR, onDone }: { STR: Record<Lang, Strings>; onDone
 }
 
 // ------------------------------------------------------------------ home (Play tab)
-export function Home({ t, profile, go }: { t: Strings; profile: Profile; go: (to: 'agents' | 'friend' | 'arena' | 'puzzles') => void }) {
+/** Level control (proposal Tier 1): the agent the player is expected to beat about 60% of the time,
+ *  i.e. rated about 70 points below the player's rating (Elo gap for p = 0.6). */
+export function levelFor(rating: number) {
+  const want = rating - 70;
+  return LADDER.reduce((best, a) => (Math.abs(a.rating - want) < Math.abs(best.rating - want) ? a : best), LADDER[0]);
+}
+export function Home({ t, profile, go, onQuick }: { t: Strings; profile: Profile; go: (to: 'agents' | 'friend' | 'arena' | 'puzzles') => void; onQuick?: (c: GameConfig) => void }) {
   const a = AVATARS[profile.avatar];
   const Tile = ({ title, sub, onPress, visual, tone = 'card' }: { title: string; sub: string; onPress: () => void; visual: React.ReactNode; tone?: 'card' | 'gold' }) => (
     <Pressable accessibilityRole="button" onPress={onPress} style={[T.card, { flex: 1, gap: 10, backgroundColor: tone === 'gold' ? C.goldSoft : C.card, borderColor: tone === 'gold' ? C.gold : C.line }]}>
@@ -145,7 +151,7 @@ export function Home({ t, profile, go }: { t: Strings; profile: Profile; go: (to
         </View>
       </View>
 
-      <Pressable accessibilityRole="button" onPress={() => go('agents')} style={{ backgroundColor: C.red, borderRadius: 26, padding: 20, overflow: 'hidden', minHeight: 160, justifyContent: 'flex-end' }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t.playNow} onPress={() => (onQuick ? onQuick({ mode: 'agent', agent: levelFor(profile.rating).id, humanSide: 0, hints: true }) : go('agents'))} style={{ backgroundColor: C.red, borderRadius: 26, padding: 20, overflow: 'hidden', minHeight: 160, justifyContent: 'flex-end' }}>
         <View style={{ position: 'absolute', right: -70, top: -70 }}><Sun size={260} color="rgba(255,214,120,0.35)" /></View>
         <View style={{ position: 'absolute', right: 18, top: 18, width: 88, height: 88, borderRadius: 44, backgroundColor: C.gold, alignItems: 'center', justifyContent: 'center' }}>
           <Tunduk size={60} />

@@ -3,7 +3,7 @@ import pytest
 from toguz.rules import State, apply_move, legal_moves, is_over, check_invariant, result
 from toguz.search import Searcher, plain_minimax, SearchStats
 from toguz.evaluation import baseline, Learned
-from toguz.hints import explain, KnowledgeBase, claims_for_move
+from toguz.hints import explain, KnowledgeBase, propose, prove, decisive
 from toguz.agents import LADDER, Agent
 from toguz.puzzles import solve
 from toguz.extras import AdaptiveDifficulty, SkillTracker, schedule_round_robin
@@ -98,9 +98,12 @@ def test_hint_claims_all_proved():
             s = apply_move(s, rng.choice(legal_moves(s)))[0]
         if is_over(s):
             continue
+        scores = {h: float(rng.randint(-20, 20)) for h in legal_moves(s)}
         for h in legal_moves(s):
-            out = explain(s, h, "ky")
-            assert out["dropped"] == [], out
+            out = explain(s, h, scores, 4, "ky")
+            assert out["dropped"] == [], out          # the knowledge base agrees with the engine on every concept
+            assert out["verified"]
+            assert all(decisive(tuple(c), h, scores) for c in out["shown"])
 
 
 def test_agents_play_legal_moves():

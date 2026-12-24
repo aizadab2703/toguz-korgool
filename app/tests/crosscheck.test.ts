@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fixture from './fixture.json' with { type: 'json' };
+import hintFixture from './hint_fixture.json' with { type: 'json' };
 import { initialState, applyMove, isOver, legalMoves } from '../src/engine/rules';
 import { Searcher, baseline, features, explain, agentMove, LADDER } from '../src/engine/ai';
 
@@ -14,7 +15,6 @@ test('rules match Python on 60 random games', () => {
       if (c) {
         assert.equal(new Searcher(baseline).search(s, 3).score, c.best_baseline_d3);
         features(s).forEach((f, i) => assert.ok(Math.abs(f - c.features[i]) < 1e-9));
-        assert.equal(explain(s, c.h, 'ru').text, c.hint_ru);
       }
       s = applyMove(s, h)[0];
     }
@@ -37,5 +37,15 @@ test('MLP matches the Python network', () => {
   for (const c of netFixture as any[]) {
     const s = { holes: c.s.holes, kazan: c.s.kazan, tuz: c.s.tuz, toMove: c.s.to_move, ply: c.s.ply } as any;
     assert.ok(Math.abs(netValue(s) - c.v) < 1e-9, `${netValue(s)} vs ${c.v}`);
+  }
+});
+
+test('true-and-decisive hints match Python word for word (200 positions, ky and ru)', () => {
+  for (const c of hintFixture as any[]) {
+    const s = { holes: c.s.holes, kazan: c.s.kazan, tuz: c.s.tuz, toMove: c.s.to_move, ply: c.s.ply ?? 0 };
+    const scores = new Map(Object.entries(c.scores).map(([k, v]) => [Number(k), v as number]));
+    assert.equal(explain(s as any, c.h, 'ky', scores, 4).text, c.ky);
+    assert.equal(explain(s as any, c.h, 'ru', scores, 4).text, c.ru);
+    assert.ok(explain(s as any, c.h, 'ky', scores, 4).verified);
   }
 });

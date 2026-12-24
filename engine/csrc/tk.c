@@ -74,7 +74,7 @@ static double hand_eval(const S *s) {
 }
 // MLP input encoding (39): 18 holes from mover's view /20, 2 kazans /82, 9-way tuz one-hot for mover and opponent, side bit
 #define NIN 39
-typedef struct { int nh1, nh2; double *W1, *B1, *W2, *B2, *W3, B3, scale; } Net;
+typedef struct { int nh1, nh2; double *W1, *B1, *W2, *B2, *W3, B3, scale; float *W1T, *B1f, *W2f, *B2f, *W3f; } Net;
 static Net NETS[2]; static double SCALE = 40;
 static double LW[NIN + 1]; static int have_lin = 0;
 static void encode(const S *s, double *x) {
@@ -101,12 +101,21 @@ static double lin_eval(const S *s) {
   return z * SCALE;
 }
 static double mlp_eval(const S *s, int slot) {
-  Net *n = &NETS[slot]; int nh1 = n->nh1, nh2 = n->nh2; double *W1 = n->W1, *B1 = n->B1, *W2 = n->W2, *B2 = n->B2, *W3 = n->W3, B3 = n->B3;
-  double x[NIN], a[256], b[256]; encode39(s, x);
-  for (int j = 0; j < nh1; j++) { double z = B1[j]; for (int i = 0; i < NIN; i++) z += W1[j * NIN + i] * x[i]; a[j] = z > 0 ? z : 0; }
-  for (int j = 0; j < nh2; j++) { double z = B2[j]; for (int i = 0; i < nh1; i++) z += W2[j * nh1 + i] * a[i]; b[j] = z > 0 ? z : 0; }
-  double z = B3; for (int i = 0; i < nh2; i++) z += W3[i] * b[i];
-  return tanh(z) * n->scale;
+  /* Fast path: float weights, first layer stored column-major and summed over the non-zero inputs only
+     (the 18 tuz one-hot inputs have at most two ones). Same function as the reference version. */
+  Net *n = &NETS[slot]; int nh1 = n->nh1, nh2 = n->nh2;
+  double xd[NIN]; encode39(s, xd);
+  float a[256], b[256];
+  for (int j = 0; j < nh1; j++) a[j] = n->B1f[j];
+  for (int i = 0; i < NIN; i++) {
+    float xi = (float)xd[i]; if (xi == 0.0f) continue;
+    const float *w = n->W1T + i * nh1;
+    for (int j = 0; j < nh1; j++) a[j] += w[j] * xi;
+  }
+  for (int j = 0; j < nh1; j++) a[j] = a[j] > 0 ? a[j] : 0;
+  for (int j = 0; j < nh2; j++) { const float *w = n->W2f + j * nh1; float z = n->B2f[j]; for (int i = 0; i < nh1; i++) z += w[i] * a[i]; b[j] = z > 0 ? z : 0; }
+  float z = (float)n->B3; for (int i = 0; i < nh2; i++) z += n->W3f[i] * b[i];
+  return tanh((double)z) * n->scale;
 }
 static double evaluate(const S *s, int ev) { return ev == 0 ? hand_eval(s) : ev == 1 ? lin_eval(s) : mlp_eval(s, ev - 2); }
 
@@ -195,6 +204,12 @@ static void load_weights(const char *path, int slot) {
     for (int i = 0; i < nh2; i++) if (fscanf(f, "%lf", &W3[i]) != 1) return;
     if (fscanf(f, "%lf", &n->B3) != 1) return;
     n->W1 = W1; n->B1 = B1; n->W2 = W2; n->B2 = B2; n->W3 = W3;
+    n->W1T = malloc(sizeof(float) * nh1 * NIN); n->B1f = malloc(sizeof(float) * nh1); n->W2f = malloc(sizeof(float) * nh2 * nh1);
+    n->B2f = malloc(sizeof(float) * nh2); n->W3f = malloc(sizeof(float) * nh2);
+    for (int j = 0; j < nh1; j++) for (int i = 0; i < NIN; i++) n->W1T[i * nh1 + j] = (float)W1[j * NIN + i];
+    for (int j = 0; j < nh1; j++) n->B1f[j] = (float)B1[j];
+    for (int i = 0; i < nh2 * nh1; i++) n->W2f[i] = (float)W2[i];
+    for (int i = 0; i < nh2; i++) { n->B2f[i] = (float)B2[i]; n->W3f[i] = (float)W3[i]; }
   }
   fclose(f);
 }
@@ -220,11 +235,14 @@ int main(void) {
       int dA, eA, dB, eB, ms, seed, no; if (scanf("%d %d %d %d %d %d %d", &dA, &eA, &dB, &eB, &ms, &seed, &no) != 7) break;
       S s; for (int i = 0; i < 18; i++) s.h[i] = 9; s.k[0] = s.k[1] = 0; s.t[0] = s.t[1] = -1; s.p = 0;
       for (int i = 0; i < no; i++) { int h; if (scanf("%d", &h) != 1) return 1; int m[9], n = legal(&s, m); int ok = 0; for (int j = 0; j < n; j++) ok |= m[j] == h; if (ok) apply(&s, h); }
-      int ply = 0;
+      int ply = 0; uint64_t rs = 0x9E3779B97F4A7C15ULL ^ (uint64_t)seed * 0xBF58476D1CE4E5B9ULL;
+      for (int i = 0; i < no; i++) rs = rs * 31 + (uint64_t)s.h[i % 18] + 1;
       while (!over(&s) && ply < 600) {
         int A = s.p == 0, bm;
-        if (ms > 0) timed_search(&s, ms, A ? eA : eB, &bm);
-        else search(&s, A ? dA : dB, A ? eA : eB, &bm, NULL);
+        int dd = A ? dA : dB;
+        if (dd == 0) { int m[9], n = legal(&s, m); rs = rs * 6364136223846793005ULL + 1442695040888963407ULL; bm = m[(rs >> 33) % n]; }
+        else if (ms > 0) timed_search(&s, ms, A ? eA : eB, &bm);
+        else search(&s, dd, A ? eA : eB, &bm, NULL);
         apply(&s, bm); ply++;
       }
       double r = s.k[0] > s.k[1] ? 1 : (s.k[0] < s.k[1] ? 0 : 0.5);

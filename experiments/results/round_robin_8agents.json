@@ -1,0 +1,78 @@
+{
+ "games_per_pair": 100,
+ "total_games": 2800,
+ "elo": {
+  "mlp_tdleaf": 1100,
+  "mlp": 1080,
+  "mlp_small": 1073,
+  "linear": 1046,
+  "hand": 1000,
+  "mlp_treestrap": 989,
+  "greedy": 497,
+  "random": -342
+ },
+ "elo_ci95": {
+  "random": [
+   -664,
+   -145
+  ],
+  "greedy": [
+   381,
+   552
+  ],
+  "hand": [
+   1000,
+   1000
+  ],
+  "linear": [
+   1009,
+   1090
+  ],
+  "mlp": [
+   1042,
+   1116
+  ],
+  "mlp_treestrap": [
+   950,
+   1019
+  ],
+  "mlp_tdleaf": [
+   1065,
+   1138
+  ],
+  "mlp_small": [
+   1035,
+   1111
+  ]
+ },
+ "pair_scores": {
+  "random vs greedy": 0.01,
+  "random vs hand": 0.0,
+  "random vs linear": 0.0,
+  "random vs mlp": 0.0,
+  "random vs mlp_treestrap": 0.0,
+  "random vs mlp_tdleaf": 0.0,
+  "random vs mlp_small": 0.0,
+  "greedy vs hand": 0.025,
+  "greedy vs linear": 0.065,
+  "greedy vs mlp": 0.03,
+  "greedy vs mlp_treestrap": 0.055,
+  "greedy vs mlp_tdleaf": 0.025,
+  "greedy vs mlp_small": 0.05,
+  "hand vs linear": 0.465,
+  "hand vs mlp": 0.39,
+  "hand vs mlp_treestrap": 0.485,
+  "hand vs mlp_tdleaf": 0.335,
+  "hand vs mlp_small": 0.39,
+  "linear vs mlp": 0.455,
+  "linear vs mlp_treestrap": 0.585,
+  "linear vs mlp_tdleaf": 0.445,
+  "linear vs mlp_small": 0.485,
+  "mlp vs mlp_treestrap": 0.61,
+  "mlp vs mlp_tdleaf": 0.46,
+  "mlp vs mlp_small": 0.54,
+  "mlp_treestrap vs mlp_tdleaf": 0.325,
+  "mlp_treestrap vs mlp_small": 0.355,
+  "mlp_tdleaf vs mlp_small": 0.5
+ }
+}

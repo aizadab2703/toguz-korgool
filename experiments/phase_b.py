@@ -180,8 +180,9 @@ if __name__ == "__main__":
     ap.add_argument("--lr", type=float, default=2e-4)
     ap.add_argument("--seed", type=int, default=3)
     ap.add_argument("--name")
+    ap.add_argument("--scratch", action="store_true", help="start from random weights instead of Phase A")
     a = ap.parse_args()
-    net = MLP.from_json(json.load(open(os.path.join(W, "mlp.json"))))
+    net = MLP(seed=a.seed) if a.scratch else MLP.from_json(json.load(open(os.path.join(W, "mlp.json"))))
     t = time.time()
     if a.method == "treestrap":
         net = treestrap(net, sample_states(a.positions, a.seed), a.depth, a.lr)
