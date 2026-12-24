@@ -44,7 +44,9 @@ self-play games ──► positions ──► deep alpha-beta labels (depth 5 / 
 
 ## Try it
 
-- **Web app:** the Expo app exports to a static web build (`app/`), deployable with the included `vercel.json`, or with the API in one container via the `Dockerfile` (Hugging Face Spaces, port 7860).
+- **Live web app:** https://toguz-korgool-eight.vercel.app
+- **Android test build:** [toguz-korgool.apk](https://github.com/aizadab2703/toguz-korgool/releases/download/android-latest/toguz-korgool.apk) (built on every push; see docs/mobile.md)
+- **Web build:** the Expo app exports to a static web build (`app/`), deployable with the included `vercel.json`, or with the API in one container via the `Dockerfile` (Hugging Face Spaces, port 7860).
 - **On a phone:** `cd app && npm install && npx expo start`, then scan the QR code with Expo Go.
 - **In the browser locally:** `cd app && npx expo start --web`.
 
