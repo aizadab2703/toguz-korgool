@@ -1,18 +1,21 @@
 {
   "expo": {
-    "name": "Toguz Korgool",
+    "name": "Тогуз Коргоол",
     "slug": "toguz-korgool",
     "version": "0.1.0",
-    "orientation": "default",
+    "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "kg.toguzkorgool.app"
+      "bundleIdentifier": "kg.toguzkorgool.app",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#B5392F",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -21,8 +24,17 @@
       "package": "kg.toguzkorgool.app"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "name": "Тогуз Коргоол",
+      "shortName": "Тогуз Коргоол",
+      "themeColor": "#B5392F",
+      "backgroundColor": "#F7F1E8"
     },
-    "backgroundColor": "#F7F1E8"
+    "backgroundColor": "#F7F1E8",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F7F1E8"
+    }
   }
 }

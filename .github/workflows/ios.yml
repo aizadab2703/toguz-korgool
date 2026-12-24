@@ -1,0 +1,20 @@
+# iOS build for the iPhone simulator, to check the app compiles for iOS (no Apple account needed).
+# Installing on a real iPhone (TestFlight / App Store) needs an Apple Developer account: see docs/mobile.md.
+name: iOS simulator build
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npx expo prebuild --platform ios
+      - run: xcodebuild -workspace ios/*.xcworkspace -scheme "$(ls ios | grep xcworkspace | sed 's/.xcworkspace//')" -configuration Release -sdk iphonesimulator -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -20
