@@ -30,8 +30,9 @@ class SearchResult:
 
 
 class Searcher:
-    def __init__(self, evaluate: Callable[[State], float], use_tt: bool = True, ordering: bool = True):
+    def __init__(self, evaluate: Callable[[State], float], use_tt: bool = True, ordering: bool = True, endgame: bool = False):
         self.evaluate = evaluate
+        self.endgame = endgame
         self.use_tt = use_tt
         self.ordering = ordering
         self.tt: Dict[Tuple, tuple] = {}
@@ -61,6 +62,12 @@ class Searcher:
         self.stats.nodes += 1
         if is_over(s):
             return self._terminal(s, mover, ply), []
+        if self.endgame and ply > 0:
+            from . import endgame as eg
+            m = eg.final_margin(s)
+            if m is not None:
+                self.stats.tb_hits = getattr(self.stats, "tb_hits", 0) + 1
+                return (0.0 if m == 0 else (WIN_SCORE - ply) * (1 if m > 0 else -1)), []
         if depth == 0:
             return self.evaluate(s), []
         key = s.key()

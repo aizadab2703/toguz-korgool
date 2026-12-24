@@ -179,6 +179,7 @@ if __name__ == "__main__":
     ap.add_argument("--depth", type=int, default=2)
     ap.add_argument("--lr", type=float, default=2e-4)
     ap.add_argument("--seed", type=int, default=3)
+    ap.add_argument("--name")
     a = ap.parse_args()
     net = MLP.from_json(json.load(open(os.path.join(W, "mlp.json"))))
     t = time.time()
@@ -188,6 +189,7 @@ if __name__ == "__main__":
     else:
         net = tdleaf(net, a.games, a.depth, a.lr, seed=a.seed)
         name = "mlp_tdleaf"
+    name = a.name or name
     net.export_c(os.path.join(W, name + ".txt"))
     json.dump(net.to_json(), open(os.path.join(W, name + ".json"), "w"))
     print(json.dumps({"method": a.method, "seconds": time.time() - t, "saved": name}))
