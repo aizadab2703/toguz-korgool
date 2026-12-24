@@ -10,15 +10,15 @@ export type Profile = { name: string; avatar: number; rating: number; games: num
 export type GameConfig = { mode: 'agent' | 'friend' | 'arena'; agent?: string; agentA?: string; agentB?: string; humanSide: 0 | 1; hints: boolean; speed?: number };
 export type Outcome = { config: GameConfig; me: number | null; kazan: [number, number]; ratingDelta: number; unlocked: string | null };
 
-export const AVATARS = [
-  { skin: '#E9B98C', hat: '#FFFFFF', ring: C.red },
-  { skin: '#D9A57A', hat: '#3A2A20', ring: C.gold },
-  { skin: '#F2C49B', hat: '#B5392F', ring: C.gold },
-  { skin: '#C98F62', hat: '#FFFFFF', ring: '#5E9E6E' },
-  { skin: '#B9784C', hat: '#3A2A20', ring: C.red },
-  { skin: '#E0B08A', hat: '#FFFFFF', ring: '#1F7FA0' },
-  { skin: '#A86A42', hat: '#B5392F', ring: '#5E9E6E' },
-  { skin: '#F0C8A0', hat: '#3A2A20', ring: '#1F7FA0' },
+export const AVATARS: { skin: string; hat: string; ring: string; kind: 'm' | 'f' | 'g' }[] = [
+  { skin: '#E9B98C', hat: '#B5392F', ring: C.red, kind: 'f' },
+  { skin: '#E9B98C', hat: '#FFFFFF', ring: C.red, kind: 'm' },
+  { skin: '#F2C49B', hat: '#B5392F', ring: C.gold, kind: 'g' },
+  { skin: '#D9A57A', hat: '#3A2A20', ring: C.gold, kind: 'm' },
+  { skin: '#C98F62', hat: '#E0A83C', ring: '#5E9E6E', kind: 'f' },
+  { skin: '#B9784C', hat: '#3A2A20', ring: '#5E9E6E', kind: 'm' },
+  { skin: '#E0B08A', hat: '#1F7FA0', ring: '#1F7FA0', kind: 'g' },
+  { skin: '#F0C8A0', hat: '#FFFFFF', ring: '#1F7FA0', kind: 'm' },
 ];
 export const byId = (id?: string) => LADDER.find((a) => a.id === id) as AgentSpec;
 

@@ -93,18 +93,53 @@ export function Sun({ size = 300, color = 'rgba(224,168,60,0.16)', disc }: { siz
 }
 
 // ------------------------------------------------------------------ avatar: face + ak kalpak
-export function Avatar({ size = 44, skin = '#E9B98C', hat = '#FFFFFF', ring = C.gold }: { size?: number; skin?: string; hat?: string; ring?: string }) {
+export type Look = { skin: string; hat: string; ring: string; kind?: 'm' | 'f' | 'g' };
+export function Avatar({ size = 44, skin = '#E9B98C', hat = '#FFFFFF', ring = C.gold, kind = 'm' }: { size?: number } & Partial<Look>) {
+  const eyes = (
+    <>
+      <Circle cx={43} cy={62} r={2.5} fill="#1A0E0B" />
+      <Circle cx={57} cy={62} r={2.5} fill="#1A0E0B" />
+      <Path d="M44 71 Q50 75 56 71" fill="none" stroke="#1A0E0B" strokeWidth={2.5} />
+    </>
+  );
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 3, borderColor: ring, backgroundColor: C.soft, overflow: 'hidden' }}>
       <Svg width="100%" height="100%" viewBox="0 0 100 100">
-        <Path d="M20 100 Q50 72 80 100 Z" fill={ring} />
-        <Circle cx={50} cy={62} r={20} fill={skin} />
-        <Path d="M28 50 L36 14 Q50 4 64 14 L72 50 Z" fill={hat} stroke={hat === '#FFFFFF' ? C.line : 'none'} strokeWidth={2} />
-        <Path d="M26 50 Q50 58 74 50 L74 46 Q50 54 26 46 Z" fill="#1A0E0B" />
-        <Path d="M40 22 L50 40 L60 22" fill="none" stroke="#1A0E0B" strokeWidth={3} />
-        <Circle cx={43} cy={62} r={2.5} fill="#1A0E0B" />
-        <Circle cx={57} cy={62} r={2.5} fill="#1A0E0B" />
-        <Path d="M44 71 Q50 75 56 71" fill="none" stroke="#1A0E0B" strokeWidth={2.5} />
+        {kind === 'f' ? (
+          <>
+            {/* элечек: white wrapped headdress framing the face, chin cloth */}
+            <Path d="M14 100 Q50 66 86 100 Z" fill={ring} />
+            <Path d="M24 78 Q22 46 30 34 L70 34 Q78 46 76 78 Q50 96 24 78 Z" fill="#FFFFFF" stroke={C.line} strokeWidth={2} />
+            <Circle cx={50} cy={62} r={18} fill={skin} />
+            <Path d="M26 40 Q24 14 50 10 Q76 14 74 40 Q50 32 26 40 Z" fill="#FFFFFF" stroke={C.line} strokeWidth={2} />
+            <Path d="M28 30 Q50 22 72 30" fill="none" stroke={C.line} strokeWidth={2} />
+            <Path d="M30 39 Q50 33 70 39" fill="none" stroke={hat} strokeWidth={3} />
+            {eyes}
+          </>
+        ) : kind === 'g' ? (
+          <>
+            {/* girl: dark hair, two braids, round тебетей-style cap with an owl feather */}
+            <Path d="M20 100 Q50 72 80 100 Z" fill={ring} />
+            <Path d="M30 60 Q26 84 34 98 L40 98 Q34 82 36 62 Z" fill="#2A1A12" />
+            <Path d="M70 60 Q74 84 66 98 L60 98 Q66 82 64 62 Z" fill="#2A1A12" />
+            <Circle cx={50} cy={58} r={22} fill="#2A1A12" />
+            <Circle cx={50} cy={63} r={18} fill={skin} />
+            <Path d="M32 52 Q50 40 68 52 Q50 46 32 52 Z" fill="#2A1A12" />
+            <Path d="M30 44 Q30 24 50 22 Q70 24 70 44 Q50 38 30 44 Z" fill={hat} />
+            <Path d="M30 44 Q50 38 70 44" fill="none" stroke={C.gold} strokeWidth={3} />
+            <Path d="M58 24 Q66 8 74 6 Q68 16 62 26 Z" fill="#F4EDE2" stroke={C.line} strokeWidth={1.5} />
+            {eyes}
+          </>
+        ) : (
+          <>
+            <Path d="M20 100 Q50 72 80 100 Z" fill={ring} />
+            <Circle cx={50} cy={62} r={20} fill={skin} />
+            <Path d="M28 50 L36 14 Q50 4 64 14 L72 50 Z" fill={hat} stroke={hat === '#FFFFFF' ? C.line : 'none'} strokeWidth={2} />
+            <Path d="M26 50 Q50 58 74 50 L74 46 Q50 54 26 46 Z" fill="#1A0E0B" />
+            <Path d="M40 22 L50 40 L60 22" fill="none" stroke="#1A0E0B" strokeWidth={3} />
+            {eyes}
+          </>
+        )}
       </Svg>
     </View>
   );

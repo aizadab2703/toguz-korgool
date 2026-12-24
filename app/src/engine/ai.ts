@@ -185,14 +185,14 @@ export type AgentSpec = {
   evalName: 'reflex' | 'hand' | 'learned';
   tuzBonus?: number;
   blurb: { ky: string; ru: string; en: string };
-  look: { skin: string; hat: string; ring: string };
+  look: { skin: string; hat: string; ring: string; kind?: 'm' | 'f' | 'g' };
 };
 
 export const LADDER: AgentSpec[] = [
-  { id: 'bala', name: 'Бала', level: 1, rating: 400, depth: 0, temperature: 0, evalName: 'reflex', blurb: { ky: 'Жаңы үйрөнүп жатат', ru: 'Только учится', en: 'Just learning' }, look: { skin: '#F2C49B', hat: '#FFFFFF', ring: '#5E9E6E' } },
+  { id: 'bala', name: 'Бала', level: 1, rating: 400, depth: 0, temperature: 0, evalName: 'reflex', blurb: { ky: 'Жаңы үйрөнүп жатат', ru: 'Только учится', en: 'Just learning' }, look: { skin: '#F2C49B', hat: '#B5392F', ring: '#5E9E6E', kind: 'g' } },
   { id: 'chaban', name: 'Чабан', level: 2, rating: 700, depth: 1, temperature: 4, evalName: 'hand', blurb: { ky: 'Шашпайт', ru: 'Не торопится', en: 'Takes his time' }, look: { skin: '#D9A57A', hat: '#FFFFFF', ring: '#5E9E6E' } },
-  { id: 'apa', name: 'Апа', level: 3, rating: 1000, depth: 1, temperature: 2.5, evalName: 'learned', tuzBonus: 3, blurb: { ky: 'Тузду жакшы көрөт', ru: 'Любит туз', en: 'Loves a tuz' }, look: { skin: '#E9B98C', hat: '#B5392F', ring: '#E0A83C' } },
-  { id: 'akyn', name: 'Акын', level: 4, rating: 1300, depth: 2, temperature: 1.5, evalName: 'learned', blurb: { ky: 'Кооз комбинация', ru: 'Красивые комбинации', en: 'Pretty combinations' }, look: { skin: '#C98F62', hat: '#3A2A20', ring: '#E0A83C' } },
+  { id: 'apa', name: 'Апа', level: 3, rating: 1000, depth: 1, temperature: 2.5, evalName: 'learned', tuzBonus: 3, blurb: { ky: 'Тузду жакшы көрөт', ru: 'Любит туз', en: 'Loves a tuz' }, look: { skin: '#E9B98C', hat: '#B5392F', ring: '#E0A83C', kind: 'f' } },
+  { id: 'akyn', name: 'Акын', level: 4, rating: 1300, depth: 2, temperature: 1.5, evalName: 'learned', blurb: { ky: 'Кооз комбинация', ru: 'Красивые комбинации', en: 'Pretty combinations' }, look: { skin: '#C98F62', hat: '#E0A83C', ring: '#E0A83C', kind: 'f' } },
   { id: 'baatyr', name: 'Баатыр', level: 5, rating: 1600, depth: 3, temperature: 0.7, evalName: 'learned', blurb: { ky: 'Чабуулчул', ru: 'Атакует', en: 'Attacker' }, look: { skin: '#B9784C', hat: '#FFFFFF', ring: '#B5392F' } },
   { id: 'manaschy', name: 'Манасчы', level: 6, rating: 1900, depth: 4, temperature: 0.3, evalName: 'learned', blurb: { ky: 'Терең ойлойт', ru: 'Думает глубоко', en: 'Thinks deep' }, look: { skin: '#A86A42', hat: '#3A2A20', ring: '#B5392F' } },
   { id: 'ustat', name: 'Устат', level: 7, rating: 2200, depth: 5, temperature: 0, evalName: 'learned', blurb: { ky: 'Чемпион деңгээли', ru: 'Уровень чемпиона', en: 'Champion level' }, look: { skin: '#9C6240', hat: '#3A2A20', ring: '#8A2B22' } },
