@@ -30,3 +30,12 @@ test('every agent plays a legal move', () => {
   const s = initialState();
   for (const a of LADDER.slice(0, 5)) assert.ok(legalMoves(s).includes(agentMove(a, s)));
 });
+
+import netFixture from './net_fixture.json' with { type: 'json' };
+import { netValue } from '../src/engine/net';
+test('MLP matches the Python network', () => {
+  for (const c of netFixture as any[]) {
+    const s = { holes: c.s.holes, kazan: c.s.kazan, tuz: c.s.tuz, toMove: c.s.to_move, ply: c.s.ply } as any;
+    assert.ok(Math.abs(netValue(s) - c.v) < 1e-9, `${netValue(s)} vs ${c.v}`);
+  }
+});

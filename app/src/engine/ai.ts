@@ -1,6 +1,6 @@
 // Evaluation, alpha-beta search, agents and verified hints — ports of the Python modules.
 import { State, N, WIN, applyMove, legalMoves, isOver, result, tuzOwner } from './rules';
-import weights from './weights.json';
+import { netValue, SCALE } from './net';
 
 // ---------------------------------------------------------------- features (same order as features.py)
 function threats(s: State, p: number): [number, number] {
@@ -61,13 +61,16 @@ export const baseline: Evaluator = (s) => {
   return s.kazan[p] - s.kazan[1 - p];
 };
 
-const W: number[] = (weights as { w: number[]; b: number }).w;
-const B: number = (weights as { w: number[]; b: number }).b;
-
-export const learnedLogit = (s: State) => features(s).reduce((acc, f, i) => acc + f * W[i], B);
-export const learned: Evaluator = (s) => learnedLogit(s) * 10;
-/** Probability that the side to move wins. */
-export const winProb = (s: State) => 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, learnedLogit(s)))));
+/** The proposal's hand-written evaluation: kazan difference + 6 per tuz. */
+export const hand: Evaluator = (s) => {
+  const p = s.toMove === 0 || s.toMove === 1 ? s.toMove : 0;
+  const q = 1 - p;
+  return s.kazan[p] - s.kazan[q] + 6 * ((s.tuz[p] !== -1 ? 1 : 0) - (s.tuz[q] !== -1 ? 1 : 0));
+};
+/** Learned evaluation (Phase A MLP), in kazan units like the hand-written one. */
+export const learned: Evaluator = (s) => netValue(s) * SCALE;
+/** Chance that the side to move wins, read from the network's predicted margin. */
+export const winProb = (s: State) => 1 / (1 + Math.exp(-4 * netValue(s)));
 export const winProbP0 = (s: State) => {
   const r = result(s);
   if (r !== null) return r;
@@ -179,7 +182,7 @@ export type AgentSpec = {
   rating: number;
   depth: number;
   temperature: number;
-  evalName: 'reflex' | 'baseline' | 'learned';
+  evalName: 'reflex' | 'hand' | 'learned';
   tuzBonus?: number;
   blurb: { ky: string; ru: string; en: string };
   look: { skin: string; hat: string; ring: string };
@@ -187,12 +190,12 @@ export type AgentSpec = {
 
 export const LADDER: AgentSpec[] = [
   { id: 'bala', name: 'Бала', level: 1, rating: 400, depth: 0, temperature: 0, evalName: 'reflex', blurb: { ky: 'Жаңы үйрөнүп жатат', ru: 'Только учится', en: 'Just learning' }, look: { skin: '#F2C49B', hat: '#FFFFFF', ring: '#5E9E6E' } },
-  { id: 'chaban', name: 'Чабан', level: 2, rating: 700, depth: 1, temperature: 4, evalName: 'baseline', blurb: { ky: 'Шашпайт', ru: 'Не торопится', en: 'Takes his time' }, look: { skin: '#D9A57A', hat: '#FFFFFF', ring: '#5E9E6E' } },
-  { id: 'apa', name: 'Апа', level: 3, rating: 1000, depth: 2, temperature: 2.5, evalName: 'learned', tuzBonus: 3, blurb: { ky: 'Тузду жакшы көрөт', ru: 'Любит туз', en: 'Loves a tuz' }, look: { skin: '#E9B98C', hat: '#B5392F', ring: '#E0A83C' } },
-  { id: 'akyn', name: 'Акын', level: 4, rating: 1300, depth: 3, temperature: 1.5, evalName: 'learned', blurb: { ky: 'Кооз комбинация', ru: 'Красивые комбинации', en: 'Pretty combinations' }, look: { skin: '#C98F62', hat: '#3A2A20', ring: '#E0A83C' } },
-  { id: 'baatyr', name: 'Баатыр', level: 5, rating: 1600, depth: 4, temperature: 0.7, evalName: 'learned', blurb: { ky: 'Чабуулчул', ru: 'Атакует', en: 'Attacker' }, look: { skin: '#B9784C', hat: '#FFFFFF', ring: '#B5392F' } },
-  { id: 'manaschy', name: 'Манасчы', level: 6, rating: 1900, depth: 5, temperature: 0.3, evalName: 'learned', blurb: { ky: 'Терең ойлойт', ru: 'Думает глубоко', en: 'Thinks deep' }, look: { skin: '#A86A42', hat: '#3A2A20', ring: '#B5392F' } },
-  { id: 'ustat', name: 'Устат', level: 7, rating: 2200, depth: 6, temperature: 0, evalName: 'learned', blurb: { ky: 'Чемпион деңгээли', ru: 'Уровень чемпиона', en: 'Champion level' }, look: { skin: '#9C6240', hat: '#3A2A20', ring: '#8A2B22' } },
+  { id: 'chaban', name: 'Чабан', level: 2, rating: 700, depth: 1, temperature: 4, evalName: 'hand', blurb: { ky: 'Шашпайт', ru: 'Не торопится', en: 'Takes his time' }, look: { skin: '#D9A57A', hat: '#FFFFFF', ring: '#5E9E6E' } },
+  { id: 'apa', name: 'Апа', level: 3, rating: 1000, depth: 1, temperature: 2.5, evalName: 'learned', tuzBonus: 3, blurb: { ky: 'Тузду жакшы көрөт', ru: 'Любит туз', en: 'Loves a tuz' }, look: { skin: '#E9B98C', hat: '#B5392F', ring: '#E0A83C' } },
+  { id: 'akyn', name: 'Акын', level: 4, rating: 1300, depth: 2, temperature: 1.5, evalName: 'learned', blurb: { ky: 'Кооз комбинация', ru: 'Красивые комбинации', en: 'Pretty combinations' }, look: { skin: '#C98F62', hat: '#3A2A20', ring: '#E0A83C' } },
+  { id: 'baatyr', name: 'Баатыр', level: 5, rating: 1600, depth: 3, temperature: 0.7, evalName: 'learned', blurb: { ky: 'Чабуулчул', ru: 'Атакует', en: 'Attacker' }, look: { skin: '#B9784C', hat: '#FFFFFF', ring: '#B5392F' } },
+  { id: 'manaschy', name: 'Манасчы', level: 6, rating: 1900, depth: 4, temperature: 0.3, evalName: 'learned', blurb: { ky: 'Терең ойлойт', ru: 'Думает глубоко', en: 'Thinks deep' }, look: { skin: '#A86A42', hat: '#3A2A20', ring: '#B5392F' } },
+  { id: 'ustat', name: 'Устат', level: 7, rating: 2200, depth: 5, temperature: 0, evalName: 'learned', blurb: { ky: 'Чемпион деңгээли', ru: 'Уровень чемпиона', en: 'Champion level' }, look: { skin: '#9C6240', hat: '#3A2A20', ring: '#8A2B22' } },
 ];
 
 function reflexMove(s: State, rnd: () => number): number {
@@ -211,7 +214,7 @@ function reflexMove(s: State, rnd: () => number): number {
 
 export function agentMove(spec: AgentSpec, s: State, rnd: () => number = Math.random): number {
   if (spec.evalName === 'reflex') return reflexMove(s, rnd);
-  let ev: Evaluator = spec.evalName === 'baseline' ? baseline : learned;
+  let ev: Evaluator = spec.evalName === 'hand' ? hand : learned;
   if (spec.tuzBonus) {
     const base = ev;
     const bonus = spec.tuzBonus;
