@@ -1,0 +1,9 @@
+{
+ "puzzles": 40,
+ "same_solution_length": 40,
+ "nodes_bfs": 1554,
+ "nodes_astar": 637,
+ "node_reduction": 0.5900900900900901,
+ "seconds_bfs": 0.66,
+ "seconds_astar": 0.34
+}

@@ -41,10 +41,17 @@ def goal_reached(start: State, s: State, goal: str) -> bool:
 
 
 def heuristic(start: State, s: State, goal: str) -> int:
-    if goal == "tuz":
-        return 0 if goal_reached(start, s, goal) else 1
-    need = int(goal.split(":")[1]) - (s.kazan[start.to_move] - start.kazan[start.to_move])
-    return max(0, -(-need // MAX_CAPTURE_PER_MOVE))
+    """Admissible lower bound on own moves still needed.
+    0 if the goal is already met; 1 if some legal move reaches it now; otherwise at least 2.
+    (If no single move from s reaches the goal, a solution from s needs two or more own moves.)"""
+    if goal_reached(start, s, goal):
+        return 0
+    if is_over(s) or s.to_move != start.to_move:
+        return 1
+    for h in legal_moves(s):
+        if goal_reached(start, apply_move(s, h)[0], goal):
+            return 1
+    return 2
 
 
 def solve(start: State, goal: str, max_moves: int = 3, astar: bool = False) -> Tuple[Optional[List[int]], int, int]:
