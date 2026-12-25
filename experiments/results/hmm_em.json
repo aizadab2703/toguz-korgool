@@ -1,0 +1,61 @@
+{
+ "hand_set": {
+  "heldout_ll_per_move": -1.0848174081975188,
+  "viterbi_accuracy": 0.5155555555555555
+ },
+ "em_from_hand_set": {
+  "heldout_ll_per_move": -0.8534908523910697,
+  "viterbi_accuracy": 0.8275,
+  "iterations": 19,
+  "train_ll_first_last": [
+   -15660.627210487135,
+   -12736.09053622675
+  ],
+  "monotone": true
+ },
+ "em_from_random_best_of_5": {
+  "heldout_ll_per_move": -0.8739773722144849,
+  "viterbi_accuracy": 0.7091666666666666
+ },
+ "uniform_baseline_ll_per_move": -1.3862943611198906,
+ "learned_emissions_low_med_high": [
+  [
+   0.074,
+   0.37,
+   0.222,
+   0.334
+  ],
+  [
+   0.003,
+   0.087,
+   0.457,
+   0.453
+  ],
+  [
+   0.0,
+   0.002,
+   0.096,
+   0.902
+  ]
+ ],
+ "true_quality_rates_by_skill": [
+  [
+   0.061,
+   0.315,
+   0.29,
+   0.335
+  ],
+  [
+   0.0,
+   0.071,
+   0.395,
+   0.534
+  ],
+  [
+   0.0,
+   0.0,
+   0.091,
+   0.909
+  ]
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "ngram_perplexity_heldout": {
+  "uniform_over_legal": 6.676269337368575,
+  "1-gram": 6.690166243503502,
+  "2-gram": 6.641359917561104,
+  "3-gram": 6.482049609813757,
+  "3-gram_lambdas": [
+   0.0,
+   0.2,
+   0.8
+  ]
+ },
+ "kmeans_silhouette_by_k": {
+  "2": 0.2859968172256465,
+  "3": 0.29022389509215113,
+  "4": 0.3189141084825976,
+  "5": 0.32525923205333274,
+  "6": 0.32549231511142507
+ },
+ "k_best_by_silhouette": 6,
+ "purity_k4": 0.695,
+ "clusters_k4_true_styles": {
+  "0": {
+   "greedy": 155,
+   "cautious": 136,
+   "sower": 16,
+   "random": 28
+  },
+  "1": {
+   "random": 265,
+   "greedy": 46,
+   "sower": 1
+  },
+  "2": {
+   "greedy": 131,
+   "cautious": 132,
+   "sower": 1
+  },
+  "3": {
+   "sower": 282,
+   "greedy": 4,
+   "random": 3
+  }
+ },
+ "cluster_centres_k4": {
+  "0": {
+   "took the largest available gain": 0.3,
+   "played the fullest hole": 0.31,
+   "agreed with depth-2 search": 0.77,
+   "opponent's best reply captured": 1.64,
+   "mean korgools sown": 4.63
+  },
+  "1": {
+   "took the largest available gain": 0.18,
+   "played the fullest hole": 0.23,
+   "agreed with depth-2 search": 0.28,
+   "opponent's best reply captured": 4.77,
+   "mean korgools sown": 5.54
+  },
+  "2": {
+   "took the largest available gain": 0.62,
+   "played the fullest hole": 0.32,
+   "agreed with depth-2 search": 0.79,
+   "opponent's best reply captured": 3.55,
+   "mean korgools sown": 8.29
+  },
+  "3": {
+   "took the largest available gain": 0.21,
+   "played the fullest hole": 0.72,
+   "agreed with depth-2 search": 0.34,
+   "opponent's best reply captured": 3.51,
+   "mean korgools sown": 6.63
+  }
+ }
+}

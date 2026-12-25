@@ -1,0 +1,50 @@
+{
+ "skill=2.0": {
+  "value_iteration": 1.6081074925012,
+  "stay_baseline": -4.658774725828375,
+  "q_learning_500_episodes": {
+   "value": 1.601661157238501,
+   "agreement_with_vi": 0.9523809523809523
+  },
+  "q_learning_3000_episodes": {
+   "value": 1.6081074925012,
+   "agreement_with_vi": 1.0
+  },
+  "q_learning_10000_episodes": {
+   "value": 1.6081074925012,
+   "agreement_with_vi": 1.0
+  }
+ },
+ "skill=3.5": {
+  "value_iteration": 0.9039572044302263,
+  "stay_baseline": -3.496794810837845,
+  "q_learning_500_episodes": {
+   "value": 0.83550731689252,
+   "agreement_with_vi": 0.8095238095238095
+  },
+  "q_learning_3000_episodes": {
+   "value": 0.8739171863158494,
+   "agreement_with_vi": 0.9047619047619048
+  },
+  "q_learning_10000_episodes": {
+   "value": 0.8796313633250653,
+   "agreement_with_vi": 0.9523809523809523
+  }
+ },
+ "skill=5.0": {
+  "value_iteration": 2.1834826378791496,
+  "stay_baseline": -2.494945630087039,
+  "q_learning_500_episodes": {
+   "value": 2.0306704500748385,
+   "agreement_with_vi": 0.7142857142857143
+  },
+  "q_learning_3000_episodes": {
+   "value": 2.168139949131574,
+   "agreement_with_vi": 0.9523809523809523
+  },
+  "q_learning_10000_episodes": {
+   "value": 2.1834826378791496,
+   "agreement_with_vi": 1.0
+  }
+ }
+}
